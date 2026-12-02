@@ -1,14 +1,23 @@
+[run_flags]
+RUN_CALIB_L0 = True
+RUN_CALIB_L1A = True
+RUN_L1A = True
+RUN_LINEPROF_GEN = True
+RUN_CALIB = True
+RUN_L1B = True
+RUN_L1C = True
+RUN_L2 = True
+
 [common] 
 #these are common values that are inputs to multiple converters. If any tables below have the value '**', then that value will be picked up from the table
 slitsizeum = 200
 sourcename = 'Gamma Scientific RS-12D Series Calibration Light Source'
 dates = ['20251116']
-windows = ['7774']#, '5577']
-# windows = ['5577','6300','7774', '4861' ,'6563']
-model = 'config_requirements/HMSAO-V2_curve_maps.bin'
+windows =  ['7774']
+model = 'config_requirements/HMSAO-V2_curve_maps'
 obs_location = [67.8,20.4, 420] #lat, lon, height
 line_profile_dir = 'config_requirements/line_profiles'
-wl_calib_path = 'config_requirements/wl_calib_params.json'
+wl_calib_path = 'config_requirements/wl_calib_coeff.json'
 
 [l1a_converter]
 rootdir = '~/locsststor/raw/hmsao-v2'
@@ -20,7 +29,10 @@ dates = '**' #take from common or change
 darkdir =  '~/local_data_final/hmsao-v2_calibration_slit_200um_20251030'
 slitsizeum = '**' #take from common
 chunksize = 100
-readnoise = 6
+readnoise = 4.5      # ADU, measured from dark stds (per-frame std 4.0-4.5 ADU). Was 6.
+gain = 0.25          # e-/ADU, from photon transfer curve on the flats (camera GAIN=10, 14-bit ADC x4). Re-measure if the camera gain setting changes.
+dark_model = 'median' # 'median': per-pixel bias + one detector-wide dark rate (darks only reach 10 s; per-pixel rate is noise). 'pixel': per-pixel dark rate.
+readnoise_map = 'True'   # per-pixel read-noise variance from the dark stds (heavy-tailed: median 4.8, rms 6.2 ADU). `readnoise` is the fallback.
 model = '**'
 wl_calib_path = '**'
 
@@ -29,7 +41,7 @@ wl_calib_path = '**'
 rootdir = '~/local_data_final/hmsao-v2/l1a'
 flatdir =  '~/local_data_final/hmsao-v2_calibration_slit_200um_20251030'
 destdir = 'config_requirements/line_profiles'
-date = '20251117'
+date = '20251116'
 overwrite = 'True'
 
 # calibration config
@@ -40,9 +52,11 @@ destdir =  '~/local_data_final/hmsao-v2_calibration_slit_200um_20251030'
 overwrite = 'False'
 slitsizeum = '**'
 sourcename = '**'
+read_noise = 4.5   # ADU, floor on the per-frame std in the counts-vs-exposure WLS fit
 pos_identifier = ['posl'] #these are the identifiers in the fits header for the position of the source, can be changed if needed
 
 #step2-ds_1la_converter
+
 [calib_ds_l1a_converter]
 rootdir = '~/local_data_final/hmsao-v2_calibration_slit_200um_20251030/l0'
 destdir = '~/local_data_final/hmsao-v2_calibration_slit_200um_20251030/l1a'
@@ -91,8 +105,8 @@ destdir = '~/local_data_final/hmsao-v2/l2'
 dest_prefix = 'hmsao-v2'
 overwrite = 'False'
 zabinsize = 0.25
-windows = ['**']
-dates = ['**']
+windows = '**'
+dates = '**'
 obs_location = '**' #take from common or change
 soldir = ''
 save = 'True'
