@@ -3,3 +3,7 @@ source_diam,3.0,in, #3IN
 slit_width,0.02,cm  ,#200UM
 foreoptic_fl,2.5,cm  ,#25MM
 foreoptic_diam,1.8,cm ,#18MM
+lamp_frac_unc,0.0,frac,#TODO 1-sigma fractional spectral radiance uncertainty from the RS-12D HL2372 certificate (traceable to F-789); typically 0.02-0.05
+source_diam_err,0.0,in,#TODO 1-sigma uncertainty of the lamp aperture diameter
+pos_err,0.0,in,#TODO 1-sigma uncertainty of the lamp-to-foreoptic distance reference (common offset)
+za_scale_frac_unc,0.0,frac,#TODO 1-sigma fractional uncertainty of the za pixel scale (dza)
