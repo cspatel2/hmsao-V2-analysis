@@ -52,7 +52,7 @@ from l2_converter.hmsao_l2_converter import main as l2_main, L2Config
 def load_config():
     PATH = Path(__file__).resolve()
     ROOT = PATH.parent
-    config_path = ROOT / "config" / "config.toml"
+    config_path = ROOT / "config_requirements" / "config.toml"
     with open(config_path, "rb") as f:
         config = tomllib.load(f)
     return config, ROOT

@@ -11,3 +11,5 @@ plots
 *.png
 pygopher
 *.jpeg
+__pycache__/
+config_requirements/HMSAO-V2_curve_maps
