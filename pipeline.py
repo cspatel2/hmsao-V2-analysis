@@ -1,20 +1,13 @@
 # %%
 from __future__ import annotations
-from calendar import c
-from logging import root
 from multiprocessing.pool import RUN
-from os import path
 from pickle import TRUE
-from re import sub
 from tkinter import FALSE
 import tomllib
 import re
 import numpy as np
-import os
+
 from pathlib import Path
-from pyparsing import line
-from sympy import false
-import xarray as xr
 
 # %%
 
@@ -49,6 +42,14 @@ from l2_converter.hmsao_l2_converter import main as l2_main, L2Config
 
 # %%
 #
+def str_to_bool(val: str) -> bool:
+    val = val.strip().lower()
+    if val in ("true", "t", "yes", "y", "1"):
+        return True
+    if val in ("false", "f", "no", "n", "0"):
+        return False
+    raise ValueError(f"Invalid boolean string: {val!r}")
+
 def load_config():
     PATH = Path(__file__).resolve()
     ROOT = PATH.parent
@@ -63,6 +64,7 @@ def load_config():
 
 CONFIG, ROOT = load_config()  # load config dict and root path
 RUN_FLAGS = CONFIG["run_flags"]
+RUN_FLAGS = {k: str_to_bool(v) for k, v in RUN_FLAGS.items()}
 RUN_CALIB_L0 = RUN_FLAGS["RUN_CALIB_L0"]
 RUN_CALIB_L1A = RUN_FLAGS["RUN_CALIB_L1A"]
 RUN_L1A = RUN_FLAGS["RUN_L1A"]
@@ -71,7 +73,6 @@ RUN_CALIB = RUN_FLAGS["RUN_CALIB"]
 RUN_L1B = RUN_FLAGS["RUN_L1B"]
 RUN_L1C = RUN_FLAGS["RUN_L1C"]
 RUN_L2 = RUN_FLAGS["RUN_L2"]
-
 # %% populate all the dirs with the common values if they are set to '**' in the config
 
 COMMON = CONFIG["common"]
