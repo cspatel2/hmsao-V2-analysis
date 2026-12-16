@@ -1,0 +1,115 @@
+# Science pipeline (L1C -> L3) configuration, read by sci_pipeline.py.
+# Same conventions as config.toml: run flags are strings ('True'/'False'); a value of '**' is taken from [common].
+#
+# L3 is organised by FEATURE, not by L1C window. Features and the L1C window they are read from:
+#   6300  O I 630.0 nm            (window 6300)
+#   5577  O I 557.7 nm            (window 5577)
+#   7774  O I 777.4 nm triplet    (window 7774)
+#   7826  N2+ Meinel (2,0) band   (window 7774)
+# Output: <l3_converter.l3_dir>/YYYYMM/<dest_prefix>_l3_<date>_<feature>.nc
+#
+# Run: python sci_pipeline.py                      (this file)
+#      python sci_pipeline.py --config other.toml  (another config, e.g. for a test)
+
+[run_flags]
+RUN_AUX = 'True'        # build (or check) the aux files of [aux.dates]; missing ones are built from that date's L1C
+RUN_L3 = 'True'         # L1C -> L3 for [l3_converter]
+RUN_QUICKLOOK = 'False' # keograms + example fit plots (l3_converter/plots) for [quicklook]
+
+[common]
+# values used by more than one table below ('**')
+dates = ['20251116', '20260301']
+features = ['6300', '5577', '7774', '7826']
+obs_location = [67.84, 20.41, 420]      # lat (deg N), lon (deg E), elevation (m)
+l1c_dir = '~/local_data/hmsao-v2/l1c'   # daily L1C files, hmsaov2_l1c_<date>_<window>.nc
+l3_dir = '~/local_data/hmsao-v2/l3'
+template_dir = 'l3_converter/templates/1deg'   # aux files (relative paths are relative to this repo)
+
+# Aux files: reference spectra each feature needs (make_aux_<type>.py), named by feature,
+# hmsaov2_<kind>_<date>_<feature>.nc: 6300/5577 day template, 7774 triplet reference (line shape),
+# 7826 band reference (uses the 7774 reference of the same date for the line shape).
+[aux]
+template_dir = '**'
+l1c_dir = '**'
+obs_location = '**'
+zabinsize = 1.0         # deg, za bin size of the aux files (= L3 za bins)
+rebuild = 'False'       # 'True': rebuild the files of [aux.dates] even if they exist
+
+[aux.dates]
+# feature -> date of the reference day. Choose a clear day (6300/5577 template) / night with the feature
+# bright (7774, 7826). Keys must be quoted.
+"6300" = '20260301'
+"5577" = '20260301'
+"7774" = '20251116'
+"7826" = '20251116'
+
+[l3_converter]
+l1c_dir = '**'           # L1C input (common.l1c_dir)
+l3_dir = '**'            # L3 output root (common.l3_dir)
+dest_prefix = 'hmsaov2'  # '_l3' is appended
+overwrite = 'True'
+features = '**'
+dates = '**'
+obs_location = '**'
+template_dir = '**'
+sza_cut = 96.0          # deg, every feature is NaN below this SZA
+night_sza = 108.0       # deg, night-only features (7774, 7826) above this SZA; twilight = sza_cut..night_sza
+min_exposure = 1.0      # s, shorter frames get quality bit 32
+save_spectra = 'False'  # also save per-pixel emission / model spectra (large files)
+workers = 16            # parallel processes for the fits
+progress = 'True'       # tqdm progress bar ('False': plain log lines)
+
+# Per-feature fit options (the dataclass Options in each line_intensity_calc_<type>.py). Listed here with
+# their current defaults; anything left out keeps the default.
+[l3_converter.feature_options."6300"]
+bg_max_shift = 0.02          # nm, template-to-frame shift bound
+chi2_max = 2.0               # background-fit chi2 above this sets quality bit 1
+line_max_shift = 0.03        # nm, line centre bound around the expected centre
+sigma_range = [0.5, 2.5]     # core sigma bounds, x the template-day core sigma
+fit_margin = 0.10            # nm added each side of the line mask for the line fits
+det_threshold = 3.0          # detection significance threshold
+sys_frac = 0.5               # quality bit 4: unconstrained dayglow error > this of the total ...
+scale_sig_min = 3.0          # ... and template scale a at least this many sigma from 0
+line_chi2_max = 5.0          # quality bit 16: chi2 > line_chi2_max + (line_shape_tol * SNR)^2
+line_shape_tol = 0.02
+
+[l3_converter.feature_options."5577"]
+bg_max_shift = 0.02
+chi2_max = 2.0
+line_max_shift = 0.03
+sigma_range = [0.5, 2.5]
+fit_margin = 0.10
+det_threshold = 3.0
+sys_frac = 0.5
+scale_sig_min = 3.0
+line_chi2_max = 5.0
+line_shape_tol = 0.02
+
+[l3_converter.feature_options."7774"]
+line_max_shift = 0.04        # nm, centre bound around the expected centre
+sigma_range = [0.5, 2.5]     # sigma1 bounds, x the reference sigma1
+det_threshold = 3.0          # free fit used if the detection significance >= this
+line_chi2_max = 5.0
+line_shape_tol = 0.02
+day_min_det = 15.0           # night-mean triplet must be this significant to set the day's offset/scale
+day_scale_range = [0.97, 1.03]
+
+[l3_converter.feature_options."7826"]
+det_threshold = 5.0          # band detection (sigma) needed to fit T; below: T fixed at the night value
+line_chi2_max = 5.0
+line_shape_tol = 0.02
+day_min_det = 15.0           # night-mean band must be this significant (per za) to set the day's values
+day_shift_range = 0.04       # nm, search range of the day's wavelength offset
+t_step = 1.0                 # K, temperature posterior grid
+
+[quicklook]
+# writes l3_converter/plots/l3_keogram_<date>_<feature>.png/.pdf and l3_fits_<date>_<feature>_za<za>.png/.pdf
+features = '**'
+dates = '**'
+l3_dir = '**'
+l1c_dir = '**'
+obs_location = '**'
+za = 0.5                         # deg, za of the example fits
+sza = '96.5,98,100,104,115'      # 6300/5577: SZAs of the example frames (evening)
+snr = 'max,20,10,5,3,0'          # 7774/7826: SNRs of the example frames
+fits = 'True'                    # 'False': keograms only
