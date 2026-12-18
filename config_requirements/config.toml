@@ -1,9 +1,9 @@
 [run_flags]
-RUN_CALIB_L0 = 'True'
-RUN_CALIB_L1A = 'True'
+RUN_CALIB_L0 = 'False'
+RUN_CALIB_L1A = 'False'
 RUN_L1A = 'True'
-RUN_LINEPROF_GEN = 'True'
-RUN_CALIB = 'True'
+RUN_LINEPROF_GEN = 'False'
+RUN_CALIB = 'False'
 RUN_L1B = 'True'
 RUN_L1C = 'True'
 RUN_L2 = 'False'
@@ -12,7 +12,7 @@ RUN_L2 = 'False'
 #these are common values that are inputs to multiple converters. If any tables below have the value '**', then that value will be picked up from the table
 slitsizeum = 200
 sourcename = 'Gamma Scientific RS-12D Series Calibration Light Source'
-dates = ['20251116']
+dates = ['20260301']
 windows =  ['7774', '6300', '5577']
 model = 'config_requirements/HMSAO-V2_curve_maps'
 obs_location = [67.8,20.4, 420] #lat, lon, height

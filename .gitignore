@@ -13,3 +13,6 @@ pygopher
 *.jpeg
 __pycache__/
 config_requirements/HMSAO-V2_curve_maps
+data_validation/data/
+data_validation/plots/
+data_validation/products/
